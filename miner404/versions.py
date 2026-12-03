@@ -4,10 +4,10 @@ ACTIVE_PLAN = StagePlan(
     drafts=(
         Draft(start='plain', model='gpt-6.1-sol', effort='high'),
         Draft(start='proportions', model='gpt-6.1-sol', effort='high'),
-        Draft(start='inventory', model='gpt-6.1-sol', effort='high'),
-        Draft(start='silhouette', model='gpt-6.1-sol', effort='high'),
-        Draft(start='materials', model='gpt-6.1-sol', effort='high'),
-        Draft(start='layout', model='gpt-6.1-sol', effort='high'),
+        Draft(start='plain', model='gpt-6.1-sol', effort='high'),
+        Draft(start='proportions', model='gpt-6.1-sol', effort='high'),
+        Draft(start='plain', model='gpt-6.1-sol', effort='high'),
+        Draft(start='proportions', model='gpt-6.1-sol', effort='high'),
     ),
     steps=(
         Step(rewrites=(('gpt-6.1-sol', 'xhigh'),), focus=('materials', 'shape'), fallback=('gpt-6.1-sol', 'high'), info=('gate',)),
@@ -29,3 +29,10 @@ ACTIVE_PLAN = StagePlan(
     render_cap=76,
     keep_dark=True,
 )
+
+
+# rounds 3 and 5: a short guide to which differences from the photo matter most
+from dataclasses import replace as _replace
+from .prompts import PLAYBOOK as _PLAYBOOK
+ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_replace(step, nudge=step.nudge + _PLAYBOOK) if index in (2, 4) else step
+                                               for index, step in enumerate(ACTIVE_PLAN.steps)))

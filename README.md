@@ -1,7 +1,7 @@
 # Photo-to-Three.js miner
 
-This miner collects differently focused drafts through the competition witness, compares their renders with the prompt
-photo, rewrites the best from an ordered list of parts over several rounds and returns one module within the limits.
+This miner collects drafts through the competition witness, compares their renders with the prompt photo, keeps long
+thin objects at the slant shown and rewrites the best from an ordered list of parts with a photo-matching checklist.
 
 Entry point: `main.py` -> `async generate(image, seed, witness) -> str | None`. The plan is in `miner404/versions.py`.
 
