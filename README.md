@@ -1,7 +1,7 @@
 # Photo-to-Three.js miner
 
 This miner builds one draft through the competition witness, compares its renders with the prompt photo and refines
-it over seventeen gated rounds with a photo-matching checklist and late detail patches, returning one module.
+it over up to nineteen gated rounds with a photo-matching checklist and late detail patches, returning one module.
 
 Entry point: `main.py` -> `async generate(image, seed, witness) -> str | None`. The plan is in `miner404/versions.py`.
 
