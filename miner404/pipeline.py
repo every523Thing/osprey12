@@ -235,7 +235,7 @@ function __bake404(THREE, root) {
   root.traverse(function (node) {
     if (node.geometry && node.geometry.attributes.position && !node.isInstancedMesh) vertices += node.geometry.attributes.position.count;
   });
-  if (vertices > 200000) return;
+  if (vertices > 250000) return;
   const instance = new THREE.Matrix4();
   const offset = new THREE.Matrix4();
   const places = new Map();
@@ -488,6 +488,7 @@ class Step:
     patch: bool = False
     info: tuple[str, ...] = ()
     nudge: str = ""  # appended to the rewrite request (metal / colour steps)
+    gate_views: int = 2  # front views the step gate asks: 2 = left and right, 1 = left only (current module first)
 
 
 @dataclass(frozen=True)
@@ -721,12 +722,13 @@ class Pipeline:
                 continue
         return found
 
-    def judge_pick(self, pool: ThreadPoolExecutor, parent: Candidate, child: Candidate, request_id: int, index: int = 0) -> bool:
+    def judge_pick(self, pool: ThreadPoolExecutor, parent: Candidate, child: Candidate, request_id: int, index: int = 0,
+                   views: int = 2) -> bool:
         if len(parent.shots) < 2 or len(child.shots) < 2:
             return False
         image = lambda b: {"type": "input_image", "image_url": data_url(b), "detail": "high"}
         asks = ((parent.shots[0], child.shots[0], "slightly left of the front", True),
-                (child.shots[1], parent.shots[1], "slightly right of the front", False))
+                (child.shots[1], parent.shots[1], "slightly right of the front", False))[:views]
         calls = [Call(request_id + offset, SOL, prompts.JUDGE_SYSTEM, [
             {"type": "input_text", "text": "Reference image (target object):"}, self.target,
             {"type": "input_text", "text": "3D model 1:"}, image(first),
@@ -826,8 +828,6 @@ class Pipeline:
         ])
         if patch_edit:
             call.instructions = prompts.patch_instructions(self.instructions)
-        else:
-            call.instructions = prompts.rewrite_instructions(self.instructions)
         return call
 
     def render_module(self, name: str, source: str, raw: str = "") -> Candidate | tuple[str, str]:
@@ -1124,7 +1124,7 @@ class Pipeline:
         kept = list(survivors)
         for owner, child in zip(owners, children, strict=True):
             if child is not None:
-                if self.judge_pick(pool, survivors[owner], child, select_id + 2 * owner, index):
+                if self.judge_pick(pool, survivors[owner], child, select_id + 2 * owner, index, step.gate_views):
                     kept[owner] = child
                 self.history.append((index, child.notes, kept[owner] is child))
                 self.changes.append((index, code_changes(survivors[owner].raw, child.raw), kept[owner] is child))

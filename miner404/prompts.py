@@ -239,9 +239,6 @@ _RETURN_ONLY = "Return only the JavaScript module: no Markdown fences, no explan
 _EDIT_STEP = ("In this step you EDIT an existing module: reply in the format the user message asks for (a short list of "
               "differences, then SEARCH/REPLACE edit blocks against the current module), not with a new module.")
 GENERATE_CHAIN_PATCH = GENERATE_CHAIN.replace(_RETURN_ONLY, _EDIT_STEP, 1)
-_REWRITE_STEP = ("In this step you REWRITE an existing module: reply in the format the user message asks for (a short list of "
-                 "differences, then the complete improved module in exactly one ```javascript fenced code block).")
-assert GENERATE_CHAIN.count(_RETURN_ONLY) == 1
 assert GENERATE_CHAIN_PATCH != GENERATE_CHAIN
 
 
@@ -337,11 +334,6 @@ def rewrite_template(kind: str, keep_dark: bool) -> str:
 
 def patch_instructions(instructions: str) -> str:
     return instructions.replace(_RETURN_ONLY, _EDIT_STEP, 1)
-
-
-def rewrite_instructions(instructions: str) -> str:
-    """a full rewrite answers in its own reply format (differences list, then one fenced module), as the user message asks"""
-    return instructions.replace(_RETURN_ONLY, _REWRITE_STEP, 1)
 
 
 TR_SYSTEM = "You read the visible text on a product photo exactly. Reply with JSON only."
