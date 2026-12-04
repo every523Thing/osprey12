@@ -239,6 +239,9 @@ _RETURN_ONLY = "Return only the JavaScript module: no Markdown fences, no explan
 _EDIT_STEP = ("In this step you EDIT an existing module: reply in the format the user message asks for (a short list of "
               "differences, then SEARCH/REPLACE edit blocks against the current module), not with a new module.")
 GENERATE_CHAIN_PATCH = GENERATE_CHAIN.replace(_RETURN_ONLY, _EDIT_STEP, 1)
+_REWRITE_STEP = ("In this step you REWRITE an existing module: reply in the format the user message asks for (a short list of "
+                 "differences, then the complete improved module in exactly one ```javascript fenced code block).")
+assert GENERATE_CHAIN.count(_RETURN_ONLY) == 1
 assert GENERATE_CHAIN_PATCH != GENERATE_CHAIN
 
 
@@ -336,6 +339,11 @@ def patch_instructions(instructions: str) -> str:
     return instructions.replace(_RETURN_ONLY, _EDIT_STEP, 1)
 
 
+def rewrite_instructions(instructions: str) -> str:
+    """a full rewrite answers in its own reply format (differences list, then one fenced module), as the user message asks"""
+    return instructions.replace(_RETURN_ONLY, _REWRITE_STEP, 1)
+
+
 TR_SYSTEM = "You read the visible text on a product photo exactly. Reply with JSON only."
 TR_USER = ("List every piece of visible text, number, logo lettering, label or marking on the main object in this photo. Copy each "
            "exactly as printed, letter by letter, even if the spelling looks unusual or the words are not real; do not correct, "
@@ -351,3 +359,10 @@ def tr_schema() -> dict:
     return {"format": {"type": "json_schema", "name": "visible_text", "strict": True, "schema": {
         "type": "object", "additionalProperties": False, "required": ["texts"],
         "properties": {"texts": {"type": "array", "items": item}}}}}
+
+
+# the patch rounds' line on printed marks (appended to their nudge in versions.py)
+PRINT = (" Then compare the text and numbers, logos, printed marks and patterns on the object with the reference photo: each "
+         "one the photo shows should be legible in the close-ups above, placed and sized as in the photo and in its colours "
+         "and contrast. Redraw any that is faint, blurred, misplaced or missing, with texture strokes at least 4 texels wide, "
+         "and add none the photo does not show.")

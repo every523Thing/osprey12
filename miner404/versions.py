@@ -32,10 +32,18 @@ ACTIVE_PLAN = StagePlan(
 )
 
 
-# rounds 3 and 5: a short guide to which differences from the photo matter most
+# patch rounds 12 and 13 (not 14-19): text, logos, printed marks and patterns legible and placed as in the photo; set before
+# the playbook below, so on these rounds the line follows the detail nudge
+from dataclasses import replace as _replace
+from .prompts import PRINT as _PRINT
+ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_replace(step, nudge=step.nudge + _PRINT) if index in (11, 12) else step
+                                               for index, step in enumerate(ACTIVE_PLAN.steps)))
+
+
+# rounds 3, 5 and 6-13: a short guide to which differences from the photo matter most
 from dataclasses import replace as _replace
 from .prompts import PLAYBOOK as _PLAYBOOK
-ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_replace(step, nudge=step.nudge + _PLAYBOOK) if index in (2, 4) else step
+ACTIVE_PLAN = _replace(ACTIVE_PLAN, steps=tuple(_replace(step, nudge=step.nudge + _PLAYBOOK) if index in (2, 4, *range(5, 13)) else step
                                                for index, step in enumerate(ACTIVE_PLAN.steps)))
 
 

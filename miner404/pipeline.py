@@ -837,6 +837,8 @@ class Pipeline:
         ])
         if patch_edit:
             call.instructions = prompts.patch_instructions(self.instructions)
+        else:
+            call.instructions = prompts.rewrite_instructions(self.instructions)
         return call
 
     def render_module(self, name: str, source: str, raw: str = "") -> Candidate | tuple[str, str]:
